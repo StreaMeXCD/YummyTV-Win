@@ -1,0 +1,22 @@
+Загрузки серий на Windows не переносятся: убраны кнопка загрузки у серии и пункт «Скачанные серии» в аккаунте.
+
+file: feature/details/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/details/mobile/episodes/view/EpisodeMobileCard.kt
+<<<
+                EpisodeDownloadButton(
+                    status = downloadStatus,
+===
+                if (false) EpisodeDownloadButton(
+                    status = downloadStatus,
+>>>
+
+file: feature/account/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/account/mobile/account/view/AccountMobileQuickActionItems.kt
+<<<
+    if (!state.isSignedIn) return listOf(faq, settings, downloaded)
+===
+    if (!state.isSignedIn) return listOf(faq, settings)
+>>>
+<<<
+    return listOf(faq, settings, downloaded, notifications)
+===
+    return listOf(faq, settings, notifications)
+>>>

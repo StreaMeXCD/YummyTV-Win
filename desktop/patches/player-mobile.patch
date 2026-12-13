@@ -1,0 +1,7 @@
+Плеер: Chromecast на Windows нет.
+
+file: feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/model/MobileCastConnectionState.kt
+<<<
+import androidx.media3.cast.Cast
+===
+>>>

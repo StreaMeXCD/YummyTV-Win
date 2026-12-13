@@ -1,0 +1,26 @@
+Главное меню: на Windows настройки — отдельная вкладка (корневая вкладка SETTINGS уже есть, её показывает TV-меню),
+а не только пункт внутри профиля.
+
+file: feature/main/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/main/mobile/model/MobileMenuItems.kt
+<<<
+import androidx.compose.material.icons.filled.Home
+===
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+>>>
+<<<
+        badgeCount = unreadNotificationsCount,
+        avatarUrl = avatarUrl,
+    ),
+)
+===
+        badgeCount = unreadNotificationsCount,
+        avatarUrl = avatarUrl,
+    ),
+    MobileMenuItem(
+        "Настройки",
+        RootTab.SETTINGS,
+        Icons.Default.Settings,
+    ),
+)
+>>>

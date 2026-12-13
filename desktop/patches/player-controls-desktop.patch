@@ -1,0 +1,58 @@
+Плеер на Windows: вместо «замка» (защита от случайных касаний экрана) — полноэкранный режим окна,
+вместо кнопки ориентации экрана — «картинка в картинке» (маленькое окно поверх остальных).
+Слева — ползунок громкости; у озвучки значок «голос», чтобы не путать его с громкостью.
+
+file: feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerOverlay.kt
+<<<
+import androidx.compose.material.icons.filled.Lock
+===
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.PictureInPictureAlt
+import androidx.compose.material.icons.filled.RecordVoiceOver
+>>>
+<<<
+        val lockAction = BottomAction(Icons.Filled.Lock, stringResource(R.string.player_mobile_lock), onLock)
+===
+        val lockAction = BottomAction(
+            Icons.Filled.Fullscreen,
+            "Полный экран (F11)",
+            { su.afk.yummy.tv.desktop.shim.DesktopAppHooks.toggleFullscreen() },
+        )
+        val pipAction = BottomAction(
+            Icons.Filled.PictureInPictureAlt,
+            "Картинка в картинке (P)",
+            { su.afk.yummy.tv.feature.player.mobile.pip.MobilePlayerPipController.isInPictureInPictureMode = true },
+        )
+>>>
+<<<
+                        speedAction,
+                        orientationAction,
+                        settingsAction,
+===
+                        speedAction,
+                        pipAction,
+                        settingsAction,
+>>>
+<<<
+                    listOf(speedAction, orientationAction, settingsAction).forEach { action ->
+===
+                    listOf(speedAction, pipAction, settingsAction).forEach { action ->
+>>>
+<<<
+            Icons.AutoMirrored.Filled.VolumeUp,
+            stringResource(R.string.player_mobile_track_settings_title),
+===
+            Icons.Filled.RecordVoiceOver,
+            stringResource(R.string.player_mobile_track_settings_title),
+>>>
+<<<
+                    listOfNotNull(episodesAction, dubbingAction, qualityAction).forEach { action ->
+                        MobilePlayerActionButton(action.icon, action.description, action.onClick)
+                    }
+===
+                    listOfNotNull(episodesAction, dubbingAction, qualityAction).forEach { action ->
+                        MobilePlayerActionButton(action.icon, action.description, action.onClick)
+                    }
+                    su.afk.yummy.tv.desktop.compose.DesktopVolumeSlider()
+>>>

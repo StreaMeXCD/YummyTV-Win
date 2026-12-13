@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Windows-сборка: строки, заменяющие строки модулей с тем же именем (см. AndroidResGenerator). -->
+<resources>
+    <string name="settings_mobile_category_general_hint">Content language, search, logs</string>
+    <string name="settings_mobile_category_player_hint">Default player, quality, buffer, volume</string>
+    <string name="settings_mobile_category_storage_hint">Cache, anime list import &amp; export</string>
+</resources>

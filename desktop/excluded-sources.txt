@@ -1,0 +1,96 @@
+# Исходники основного репозитория, которые НЕ компилируются в Windows-сборку: они используют
+# Android-API, которого нет на Windows. Путь — от корня репозитория; строка с "/" на конце
+# исключает всю папку. Если у файла есть Windows-замена, она лежит в desktop/shared/src/main/kotlin
+# в том же пакете и с тем же именем.
+
+# Плеер Media3 (ExoPlayer) — Android-only. На Windows свой плеер на libVLC (desktop/app).
+# Скачивание серий (WorkManager, MediaStore) — пока не перенесено.
+feature/video-download/data/
+feature/video-download/ui-mobile/
+# Самообновление APK через PackageInstaller — на Windows не нужно.
+feature/update/data/
+
+# Room: миграции написаны на Android SupportSQLiteDatabase; на Windows база создаётся сразу в
+# актуальной схеме (замена StorageModule в desktop/shared). Резервное копирование Android не нужно.
+core/storage/src/main/kotlin/su/afk/yummy/tv/core/storage/db/migrations/
+core/storage/src/main/kotlin/su/afk/yummy/tv/core/storage/di/StorageModule.kt
+core/storage/src/main/kotlin/su/afk/yummy/tv/core/storage/watchprogress/WatchProgressBackupAgent.kt
+
+# Аналитика AppMetrica и фиче-флаги Varioqub (Яндекс, только Android) — Windows-заглушки в desktop/shared.
+core/analytics/src/main/kotlin/su/afk/yummy/tv/core/analytics/appmetrica/AppMetricaAnalyticsInitializer.kt
+core/analytics/src/main/kotlin/su/afk/yummy/tv/core/analytics/appmetrica/AppMetricaAnalyticsTracker.kt
+core/analytics/src/main/kotlin/su/afk/yummy/tv/core/analytics/appmetrica/AppMetricaDeviceIdProvider.kt
+core/featuretoggle/src/main/kotlin/su/afk/yummy/tv/core/featuretoggle/varioqub/NoAnalyticsVarioqubAdapter.kt
+core/featuretoggle/src/main/kotlin/su/afk/yummy/tv/core/featuretoggle/varioqub/VarioqubFeatureToggleInitializer.kt
+core/featuretoggle/src/main/kotlin/su/afk/yummy/tv/core/featuretoggle/varioqub/VarioqubFeatureToggleProvider.kt
+# Монитор сети на ConnectivityManager — Windows-версия в desktop/shared.
+core/network/src/main/kotlin/su/afk/yummy/tv/core/network/connectivity/AndroidNetworkConnectivityMonitor.kt
+# Шифрование токенов: AndroidKeyStore → DPAPI Windows (desktop/shared).
+core/preferences/src/main/kotlin/su/afk/yummy/tv/core/preferences/auth/KeystoreTokenCipher.kt
+# Google Play services (TrustedTime, Cast) — на Windows нет.
+core/utils/src/main/kotlin/su/afk/yummy/tv/core/utils/coroutines/TrustedAppClock.kt
+core/utils/src/main/kotlin/su/afk/yummy/tv/core/utils/cast/CastSupport.kt
+# Вход с телефона по локальной сети: Android NSD → JmDNS; резервная копия токена в Google Block Store не нужна.
+feature/account/data/src/main/kotlin/su/afk/yummy/tv/data/account/localauth/NsdAdvertiser.kt
+feature/account/data/src/main/kotlin/su/afk/yummy/tv/data/account/localauth/NsdDeviceDiscovery.kt
+feature/account/data/src/main/kotlin/su/afk/yummy/tv/data/account/backup/BlockStoreAuthTokenBackup.kt
+core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/baseScreen/SheetWindowSystemBars.kt
+core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/focus/TvBackKeyForwarding.kt
+core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/video/TrailerWebPlayer.kt
+core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/video/TrailerWebPlayerController.kt
+feature/library/presentation/src/main/kotlin/su/afk/yummy/tv/feature/library/utils/KeepTransferScreenOnEffect.kt
+feature/library/presentation/src/main/kotlin/su/afk/yummy/tv/feature/library/utils/CreateExportDocumentContract.kt
+feature/account/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/account/mobile/profileedit/utils/ProfileImagePreparer.kt
+feature/account/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/account/mobile/localauth/utils/LocalAuthQrScanner.kt
+feature/account/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/account/mobile/view/auth/AccountMobileHCaptcha.kt
+source/torrent/data/src/main/kotlin/su/afk/yummy/tv/source/torrent/data/source/AndroidVideoDecoderSupport.kt
+feature/main/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/main/mobile/navigation/MobileKeyboardShortcuts.kt
+feature/video-download/api/src/main/kotlin/su/afk/yummy/tv/feature/videodownload/playback/VideoDownloadPlaybackCache.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/Anime4kRestoreGlEffect.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/CopyingBitmapLoader.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/DeblurDogGlEffect.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/DefaultPlayerPlaybackCacheRepository.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerAllohaAudioOverride.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerBufferingAnalyticsListener.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerCastPlayerFactory.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerDebugFrameReceiver.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerDecoderAnalyticsListener.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerExoPlayerBundle.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerExoPlayerFactory.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerLoadErrorHandlingPolicy.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerMediaController.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerMediaSessionService.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerPlaybackConfig.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerPlaybackSessionClient.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerQualitySignalsListener.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerServiceModule.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerServiceWarmup.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerSessionCallback.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerSessionCommands.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerStateSnapshot.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerStreamingCacheKeyFactory.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerStreamingCacheProvider.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerVideoEnhancement.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerVideoOutputTracker.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/SchemeRoutingDataSource.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/YummyTvCastMediaItemConverter.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerServiceStopState.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/utils/PlayerServiceUtils.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/utils/PlayerVideoEffectsUtils.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerDataSourceFactory.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerLoadControlFactory.kt
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/activity/
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/pip/MobilePlayerPipController.kt
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/pip/MobilePlayerPipSession.kt
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/pip/MobilePlayerPipParamsFactory.kt
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/pip/MobilePlayerPipActionReceiver.kt
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/cast/MobileCastConnectionState.kt
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerCastRow.kt
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobilePlayerPipEffect.kt
+feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/navigator/PlayerNavRegistrar.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerSubtitleOverlay.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerSubtitleCues.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerLoudnessNormalizer.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerSystemVolumeController.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerVolumeStabilization.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/deeplink/LocalVideoDeepLinkResolver.kt

@@ -13,6 +13,11 @@
   <a href="README.en.md">English</a> · <a href="README.md">Русский</a>
 </p>
 
+> **🪟 YummyTV для Windows** — неофициальный порт этого приложения на Windows 10/11 (форк StreaMeX и Claude ❤️).
+> Исходники, описание и сборка — в папке [`desktop/`](desktop/README.md), журнал изменений — [`desktop/CHANGELOG.md`](desktop/CHANGELOG.md).
+> Установщик — в [Releases](https://github.com/StreaMeXCD/YummyTV-Win/releases), новые версии — в [Telegram-канале](https://t.me/+pwOoxQ5IpCkzYjgy).
+> Based on YummyTV — https://github.com/Helandy/YummyTV · CC BY-NC 4.0, только некоммерческое использование.
+
 <p align="center">
   <a href="https://github.com/Helandy/YummyTV/releases/latest">
     <img alt="Download APK" src="https://img.shields.io/badge/Download-APK-2ea44f?style=for-the-badge" />

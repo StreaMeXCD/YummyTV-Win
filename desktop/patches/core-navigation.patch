@@ -1,0 +1,23 @@
+Навигация: на Android rememberNavBackStack сохраняет стек в Bundle через сериализацию NavKey.
+На Windows процесс не убивается системой, поэтому стек живёт просто в памяти.
+
+file: core/navigation/src/main/kotlin/su/afk/yummy/tv/core/navigation/host/AppNavHost.kt
+<<<
+    val appBackStack = key("appBackStack") {
+        rememberNavBackStack()
+    }
+    val rootBackStacks = RootTab.entries.associateWith { root ->
+        key(root) {
+            rememberNavBackStack(navManager.roots.getValue(root))
+        }
+    }
+===
+    val appBackStack = key("appBackStack") {
+        remember { androidx.navigation3.runtime.NavBackStack<NavKey>() }
+    }
+    val rootBackStacks = RootTab.entries.associateWith { root ->
+        key(root) {
+            remember { androidx.navigation3.runtime.NavBackStack<NavKey>(navManager.roots.getValue(root)) }
+        }
+    }
+>>>

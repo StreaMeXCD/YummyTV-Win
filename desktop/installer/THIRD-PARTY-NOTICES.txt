@@ -1,0 +1,34 @@
+YummyTV для Windows — неофициальный порт
+=========================================
+
+Based on YummyTV — https://github.com/Helandy/YummyTV
+
+Windows-форк: StreaMeX и Claude ❤️
+
+Приложение распространяется под лицензией CC BY-NC 4.0 (Creative Commons
+Attribution-NonCommercial 4.0 International): только некоммерческое
+использование, с указанием авторства исходного проекта. Полный текст NOTICE и
+LICENSE исходного проекта входит в установку (окно «О программе», F1).
+
+Сторонние компоненты, входящие в установку
+------------------------------------------
+
+VLC media player / libvlc 3.x — https://www.videolan.org/
+  Copyright (c) VideoLAN and VLC authors.
+  libvlc и libvlccore распространяются под GNU LGPL 2.1 или новее, часть
+  плагинов — под GNU GPL 2 или новее. Тексты лицензий и список авторов лежат
+  в папке установки: app\resources\vlc\COPYING.txt и AUTHORS.txt.
+  Исходный код VLC: https://code.videolan.org/videolan/vlc (ветка 3.0.x).
+  Используется без изменений; плеер можно заменить, положив другую сборку
+  libvlc в ту же папку.
+
+vlcj — https://github.com/caprica/vlcj
+  Copyright (c) Caprica Software Limited. GNU GPL 3.
+
+Java Runtime (OpenJDK, Microsoft Build of OpenJDK 21)
+  GNU GPL 2 с Classpath Exception. Тексты лицензий — в папке runtime\legal.
+
+Kotlin, Compose Multiplatform, OkHttp, Coil, Room, Dagger и другие библиотеки
+  Apache License 2.0.
+
+Anime4K — https://github.com/bloc97/Anime4K — MIT License.

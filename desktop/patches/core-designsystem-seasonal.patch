@@ -1,0 +1,16 @@
+Сезонная рамка аватара: coil-gif есть только на Android; на Windows анимация GIF не управляется.
+
+file: core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/seasonal/SeasonalAvatarFrame.kt
+<<<
+import coil3.gif.repeatCount
+===
+>>>
+<<<
+ImageRequest.Builder(LocalContext.current)
+===
+ImageRequest.Builder(coil3.compose.LocalPlatformContext.current)
+>>>
+<<<
+.apply { if (!animated) repeatCount(0) }
+===
+>>>

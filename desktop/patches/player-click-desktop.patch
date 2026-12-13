@@ -1,0 +1,70 @@
+Плеер на Windows: клик мышью по видео ставит на паузу и снимает с паузы (как в обычных
+плеерах), а не только показывает/прячет панель. Панель при этом показывается.
+
+Окно, ушедшее из фокуса (ON_PAUSE в Compose Desktop), не ставит видео на паузу: на Android
+ON_PAUSE — уход приложения в фон, а на Windows — любой клик в другое окно. Прогресс при этом
+по-прежнему сохраняется.
+
+file: feature/player/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/player/mobile/view/MobileNativePlayer.kt
+<<<
+                } else if (!castConnection.isCasting) {
+                    overlay.toggle()
+                }
+===
+                } else if (!castConnection.isCasting) {
+                    if (wantsPlay) player.pause() else player.play()
+                    overlay.show()
+                }
+>>>
+<<<
+        keepPlayingOnPause = {
+            pipSession.shouldKeepPlayingOnPause() || castConnection.isCasting
+        },
+===
+        keepPlayingOnPause = { true },
+>>>
+<<<
+    val sleepTimer = rememberPlayerSleepTimer(player = player, onElapsed = { overlay.show() })
+===
+    val sleepTimer = rememberPlayerSleepTimer(player = player, onElapsed = { overlay.show() })
+
+    // Windows: окно «картинка в картинке» управляет этим плеером; уход с плеера закрывает PiP.
+    DisposableEffect(player) {
+        val hooks = su.afk.yummy.tv.desktop.shim.DesktopAppHooks
+        hooks.playPause = { if (player.playWhenReady) player.pause() else player.play() }
+        hooks.isPlaying = { player.playWhenReady }
+        hooks.playerOpen = true
+        onDispose {
+            hooks.playPause = {}
+            hooks.isPlaying = { false }
+            hooks.playerOpen = false
+            MobilePlayerPipController.isInPictureInPictureMode = false
+        }
+    }
+>>>
+<<<
+            .onSizeChanged { gestures.playerSize = it }
+===
+            .onSizeChanged { gestures.playerSize = it }
+            // Windows: движение мыши над видео показывает панель управления (и снова прячет по таймеру).
+            .pointerInput(isInPictureInPictureMode, tutorialBlocksPlayback) {
+                if (isInPictureInPictureMode || tutorialBlocksPlayback) return@pointerInput
+                awaitPointerEventScope {
+                    var last: androidx.compose.ui.geometry.Offset? = null
+                    while (true) {
+                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        if (event.type != androidx.compose.ui.input.pointer.PointerEventType.Move) continue
+                        val position = event.changes.firstOrNull()?.position ?: continue
+                        val moved = last?.let { (it - position).getDistance() > 4f } ?: false
+                        last = position
+                        if (moved && !locked) overlay.show()
+                    }
+                }
+            }
+>>>
+<<<
+import su.afk.yummy.tv.feature.player.mobile.pip.MobilePlayerPipController
+===
+import su.afk.yummy.tv.feature.player.mobile.pip.MobilePlayerPipController
+import androidx.compose.ui.input.pointer.pointerInput
+>>>

@@ -1,0 +1,113 @@
+Настройки: на Windows скрыты телефонные и TV-пункты, которые здесь не работают.
+- категории «Уведомления» (push есть только на Android) и «Субтитры» (VLC рисует субтитры сам, стиль не применяется);
+- тип интерфейса (TV-интерфейс в Windows-сборку не входит), бета-обновления APK, вход на TV по QR;
+- ориентация плеера, улучшение видео (шейдеры Anime4K на OpenGL ES), картинка-в-картинке, обучение жестам;
+- раздел загрузок видео.
+
+file: feature/settings/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/settings/mobile/SettingsMobileScreen.kt
+<<<
+                    SettingsCategory.entries.forEachIndexed { index, category ->
+===
+                    SettingsCategory.entries.filter {
+                        it != SettingsCategory.NOTIFICATIONS && it != SettingsCategory.SUBTITLES
+                    }.forEachIndexed { index, category ->
+>>>
+<<<
+                    SettingsMobileAboutRow(
+                        label = stringResource(R.string.settings_version_label),
+                        hint = BuildConfig.VERSION_NAME,
+                    )
+===
+                    SettingsMobileAboutRow(
+                        label = stringResource(R.string.settings_version_label),
+                        hint = BuildConfig.VERSION_NAME,
+                    )
+                    SettingsMobileAboutRow(
+                        label = "О Windows-версии",
+                        hint = "StreaMeX и Claude ❤️ · Based on YummyTV",
+                        onClick = { su.afk.yummy.tv.desktop.shim.DesktopAppHooks.showAbout() },
+                    )
+                    SettingsMobileAboutRow(
+                        label = "Обновления Windows-версии",
+                        hint = "Telegram-канал: новые версии установщика",
+                        onClick = { android.content.DesktopPlatform.openUrl(su.afk.yummy.tv.desktop.shim.DesktopAppHooks.UPDATES_URL) },
+                    )
+>>>
+
+file: feature/settings/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/settings/mobile/view/category/SettingsMobileGeneralContent.kt
+<<<
+            SettingsMobileOptionRow(
+                label = stringResource(R.string.settings_interface_type),
+                value = state.interfaceMode.label(),
+                onClick = { onPickerRequested(SettingsMobilePicker.INTERFACE_MODE) },
+            )
+===
+>>>
+<<<
+            SettingsMobileToggleRow(
+                label = stringResource(R.string.settings_beta_updates_label),
+                hint = if (state.betaUpdatesEnabled) {
+                    stringResource(R.string.settings_beta_updates_enabled)
+                } else {
+                    stringResource(R.string.settings_beta_updates_disabled)
+                },
+                enabled = state.betaUpdatesEnabled,
+                onClick = { onEvent(SettingsState.Event.BetaUpdatesToggled) },
+            )
+===
+>>>
+<<<
+        SettingsMobileSection(title = stringResource(R.string.settings_mobile_section_devices)) {
+            SettingsMobileNavigationRow(
+                label = stringResource(R.string.settings_mobile_login_on_tv),
+                hint = stringResource(R.string.settings_mobile_login_on_tv_hint),
+                onClick = { onEvent(SettingsState.Event.LoginOnTvSelected) },
+            )
+        }
+===
+>>>
+
+file: feature/settings/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/settings/mobile/view/category/SettingsMobilePlayerContent.kt
+<<<
+            SettingsMobileOptionRow(
+                label = stringResource(R.string.settings_player_orientation_title),
+                value = state.playerOrientationMode.label(),
+                valueIcon = state.playerOrientationMode.icon(),
+                hint = state.playerOrientationMode.hint(),
+                onClick = { onPickerRequested(SettingsMobilePicker.PLAYER_ORIENTATION) },
+            )
+===
+>>>
+<<<
+        SettingsMobileSection(title = stringResource(R.string.settings_section_video)) {
+===
+        if (false) SettingsMobileSection(title = stringResource(R.string.settings_section_video)) {
+>>>
+<<<
+        SettingsMobileSection(title = stringResource(R.string.settings_mobile_section_player_advanced)) {
+===
+        if (false) SettingsMobileSection(title = stringResource(R.string.settings_mobile_section_player_advanced)) {
+>>>
+
+file: feature/settings/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/settings/mobile/view/category/SettingsMobileStorageContent.kt
+<<<
+        SettingsMobileSection(title = stringResource(R.string.settings_section_downloads)) {
+===
+        if (false) SettingsMobileSection(title = stringResource(R.string.settings_section_downloads)) {
+>>>
+
+Стабилизация громкости (DynamicsProcessing Android) на Windows не реализована — переключатель скрыт.
+
+file: feature/settings/presentation/src/main/kotlin/su/afk/yummy/tv/feature/settings/SettingsState.kt
+<<<
+        val volumeStabilizationSupported: Boolean = PlatformInfo.isAtLeastPie,
+===
+        val volumeStabilizationSupported: Boolean = false,
+>>>
+
+file: feature/player/presentation/src/main/kotlin/su/afk/yummy/tv/feature/player/PlayerState.kt
+<<<
+        val volumeStabilizationSupported: Boolean = PlatformInfo.isAtLeastPie,
+===
+        val volumeStabilizationSupported: Boolean = false,
+>>>

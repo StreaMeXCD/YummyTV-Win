@@ -1,0 +1,36 @@
+У Compose Desktop в DialogProperties нет decorFitsSystemWindows (системных панелей Android нет).
+
+file: feature/account/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/account/mobile/profileedit/view/ProfileImageCropDialog.kt
+<<<
+usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+===
+usePlatformDefaultWidth = false)
+>>>
+
+file: feature/account/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/account/mobile/view/profile/AccountMobileAvatarViewer.kt
+<<<
+usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+===
+usePlatformDefaultWidth = false)
+>>>
+
+file: feature/collection/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/collection/mobile/view/CreateCollectionDialog.kt
+<<<
+DialogProperties(decorFitsSystemWindows = false)
+===
+DialogProperties()
+>>>
+
+file: feature/collection/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/collection/mobile/view/MobileCollectionEditDialog.kt
+<<<
+DialogProperties(decorFitsSystemWindows = false)
+===
+DialogProperties()
+>>>
+
+file: feature/messages/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/messages/mobile/view/EditMessageMobileDialog.kt
+<<<
+DialogProperties(decorFitsSystemWindows = false)
+===
+DialogProperties()
+>>>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Windows-сборка: строки, заменяющие строки модулей с тем же именем (см. AndroidResGenerator). -->
+<resources>
+    <string name="settings_mobile_category_general_hint">Мова інтерфейсу та контенту, пошук, логи</string>
+    <string name="settings_mobile_category_player_hint">Плеєр за замовчуванням, якість, буфер, гучність</string>
+    <string name="settings_mobile_category_storage_hint">Кеш, імпорт та експорт списку</string>
+</resources>

@@ -1,0 +1,60 @@
+Дизайн-система: у окон Windows нет статус-бара/навбара Android и анимаций окна диалога,
+поэтому код, который ими управляет, убран. Остальное без изменений.
+
+file: core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/mobile/MobileAlertDialog.kt
+<<<
+import androidx.compose.ui.platform.LocalView
+===
+>>>
+<<<
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.runtime.SideEffect
+import su.afk.yummy.tv.core.designsystem.R
+===
+>>>
+<<<
+        val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { dialogWindow?.setWindowAnimations(R.style.YummyDialogFadeAnimation) }
+===
+>>>
+
+file: core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/theme/YummyTvTheme.kt
+<<<
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+===
+>>>
+<<<
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        val lightBars = !darkTheme
+        val applyBars = {
+            view.context.findActivity()?.window?.let { window ->
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = lightBars
+                    isAppearanceLightNavigationBars = lightBars
+                }
+            }
+            Unit
+        }
+        DisposableEffect(lightBars, view) {
+            applyBars()
+            onDispose { }
+        }
+        // Возврат из плеера/фона/PiP может сбросить флаги окна — ключ lightBars при этом не менялся.
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { applyBars() }
+    }
+===
+>>>
+
+file: core/designsystem/src/main/kotlin/su/afk/yummy/tv/core/designsystem/components/RememberCachedImageRequest.kt
+<<<
+import androidx.compose.ui.platform.LocalContext
+===
+import coil3.compose.LocalPlatformContext
+>>>
+<<<
+    val context = LocalContext.current
+===
+    val context = LocalPlatformContext.current
+>>>
