@@ -36,6 +36,7 @@ import su.afk.yummy.tv.feature.player.handler.PlayerEpisodeFlagsHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerEpisodeProgressHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerFinalEpisodeActionHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerLibraryAutoListHandler
+import su.afk.yummy.tv.feature.player.handler.PlayerOpenSubtitlesHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerPlaybackProgressHandler
 import su.afk.yummy.tv.feature.player.handler.PlayerSourceGraphLoadResult
 import su.afk.yummy.tv.feature.player.handler.PlayerSourceSelectionHandler
@@ -48,6 +49,7 @@ import su.afk.yummy.tv.feature.player.host.PlayerSourceHost
 import su.afk.yummy.tv.feature.player.host.PlayerStreamLoadRequest
 import su.afk.yummy.tv.feature.player.mapper.PlayerDestinationStateMapper
 import su.afk.yummy.tv.feature.player.mapper.toPlayerNextEpisodeUnavailable
+import su.afk.yummy.tv.feature.player.model.OpenSubtitlesUiState
 import su.afk.yummy.tv.feature.player.model.PlayerFinalEpisodeAction
 import su.afk.yummy.tv.feature.player.model.PlayerNextEpisodeSource
 import su.afk.yummy.tv.feature.player.navigator.PLAYER_CONTENT_KEY
@@ -69,6 +71,7 @@ import su.afk.yummy.tv.feature.player.utils.artworkSource
 import su.afk.yummy.tv.feature.player.utils.buildSyntheticHlsMasterUrl
 import su.afk.yummy.tv.feature.player.utils.displayedBalancerIndices
 import su.afk.yummy.tv.feature.player.utils.globalDubbingNames
+import su.afk.yummy.tv.feature.player.utils.isAudioOutputErrorCode
 import su.afk.yummy.tv.feature.player.utils.isDecoderErrorCode
 import su.afk.yummy.tv.feature.player.utils.lowerQualityLabel
 import su.afk.yummy.tv.feature.player.utils.preferredQualityForLabel
@@ -106,6 +109,7 @@ class PlayerViewModel @AssistedInject internal constructor(
     private val analytics: PlayerAnalytics,
     private val allohaSource: AllohaSourceBehavior,
     private val defaultSource: DefaultSourceBehavior,
+    private val openSubtitlesHandler: PlayerOpenSubtitlesHandler,
     private val connectivity: NetworkConnectivityMonitor,
 ) : BaseViewModel<PlayerState.State, PlayerState.Event, PlayerState.Effect>() {
 
@@ -179,6 +183,9 @@ class PlayerViewModel @AssistedInject internal constructor(
 
         override fun streamErrorMessage(): String =
             sourceStreamHandler.playbackErrorMessage(strings.get(R.string.player_stream_error))
+
+        override fun allohaBlockedErrorMessage(): String =
+            strings.get(R.string.player_alloha_blocked_error)
     }
 
     /**
@@ -216,6 +223,7 @@ class PlayerViewModel @AssistedInject internal constructor(
         observeArtwork()
         observeConnectivityRestore()
         sourceBehaviors.forEach { it.attach(host) }
+        setState { copy(openSubtitlesAvailable = openSubtitlesHandler.isAvailable) }
         preferences.bind(host)
         if (dest.downloadId > 0L) {
             loadDownloadedDestination(dest.downloadId)
@@ -273,6 +281,7 @@ class PlayerViewModel @AssistedInject internal constructor(
     private fun loadDestination(newDest: PlayerDestination) {
         if (newDest == activeDest) return
         resetSourceBehaviors()
+        openSubtitlesHandler.resetForNewEpisode(host)
         // Результаты старой серии отменяем, а не сверяем с activeDest: его переписывает и
         // syncBackStackDestination, и такая сверка выбрасывала граф, пришедший позже потока.
         sourceGraphJob?.cancel()
@@ -293,6 +302,8 @@ class PlayerViewModel @AssistedInject internal constructor(
                 pictureInPictureEnabled = pictureInPictureEnabled,
             ).copy(
                 playerOrientationMode = playerOrientationMode,
+                openSubtitlesAvailable = openSubtitlesAvailable,
+                openSubtitles = OpenSubtitlesUiState(language = openSubtitles.language),
                 controlsAutoHideSeconds = controlsAutoHideSeconds,
                 mobileGestureTutorialReady = mobileGestureTutorialReady,
                 showMobileGestureTutorial = showMobileGestureTutorial,
@@ -388,6 +399,17 @@ class PlayerViewModel @AssistedInject internal constructor(
                         positionMs = errorPositionMs,
                         errorCause = event.cause,
                     )
+                } else if (event.errorCode.isAudioOutputErrorCode()) {
+                    // Сбой AudioTrack (AudioFlinger / HDMI-выход устройства) — не баг приложения:
+                    // обычное событие, не non-fatal.
+                    analytics.eventAudioOutputError(
+                        state = currentState,
+                        message = event.message,
+                        errorCode = event.errorCode,
+                        errorType = event.errorType,
+                        positionMs = errorPositionMs,
+                        errorCause = event.cause,
+                    )
                 } else {
                     analytics.eventPlaybackError(
                         state = currentState,
@@ -420,7 +442,8 @@ class PlayerViewModel @AssistedInject internal constructor(
                             errorCode = event.errorCode,
                         )
                 }
-                val fallbackQuality = qualityFallbackTarget()
+                // Понижение качества видео не починит сбой AudioTrack на устройстве.
+                val fallbackQuality = if (event.errorCode.isAudioOutputErrorCode()) null else qualityFallbackTarget()
                 if (fallbackQuality != null) {
                     // Ретраи исчерпаны, а качеством ниже поток может пойти: пробуем его сами,
                     // иначе при обычной (не декодерной) ошибке видео просто недоступно.
@@ -485,6 +508,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             }
 
             PlayerState.Event.PrevEpisode -> {
+                openSubtitlesHandler.resetForNewEpisode(host)
                 analytics.eventPrevEpisode(currentState.animeId, animeName = currentState.animeTitle)
                 applySourceSelection(
                     sourceSelectionHandler.previousEpisode(currentState),
@@ -494,6 +518,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             }
 
             is PlayerState.Event.EpisodeSelected -> {
+                openSubtitlesHandler.resetForNewEpisode(host)
                 val nextState = sourceSelectionHandler.selectEpisode(currentState, event.number)
                 applySourceSelection(
                     nextState,
@@ -518,6 +543,7 @@ class PlayerViewModel @AssistedInject internal constructor(
                     )
                     return
                 }
+                openSubtitlesHandler.resetForNewEpisode(host)
                 analytics.eventNextEpisode(currentState, event.source)
                 val nextState = nextInDubbing
                     ?: sourceSelectionHandler.nextEpisodeInOtherDubbing(currentState)
@@ -531,6 +557,7 @@ class PlayerViewModel @AssistedInject internal constructor(
             }
 
             is PlayerState.Event.NextEpisodeSourceSelected -> {
+                openSubtitlesHandler.resetForNewEpisode(host)
                 analytics.eventNextEpisode(currentState, PlayerNextEpisodeSource.UnavailableDialog)
                 val nextState = sourceSelectionHandler.nextEpisodeFromSource(currentState, event.selection)
                 applySourceSelection(
@@ -638,11 +665,48 @@ class PlayerViewModel @AssistedInject internal constructor(
             is PlayerState.Event.AllohaAudioTrackSelected ->
                 allohaSource.onAudioTrackSelected(event.audioId, event.currentPosMs)
 
-            is PlayerState.Event.AllohaSubtitleSelected ->
+            is PlayerState.Event.AllohaSubtitleSelected -> {
+                if (currentState.activeExternalSubtitle != null) {
+                    setState { copy(activeExternalSubtitle = null, subtitleSyncOffsetMs = 0L) }
+                }
                 allohaSource.onSubtitleSelected(event.index, event.currentPosMs)
+            }
 
             is PlayerState.Event.SubtitleStyleChanged ->
                 preferences.saveSubtitleStyle(host, event.settings)
+
+            PlayerState.Event.OpenSubtitlesSheetOpened ->
+                openSubtitlesHandler.onSheetOpened(host)
+
+            is PlayerState.Event.OpenSubtitlesLanguageChanged ->
+                openSubtitlesHandler.onLanguageChanged(host, event.language)
+
+            is PlayerState.Event.OpenSubtitlesQueryChanged ->
+                openSubtitlesHandler.onQueryChanged(host, event.query)
+
+            is PlayerState.Event.OpenSubtitlesSeasonChanged ->
+                openSubtitlesHandler.onSeasonChanged(host, event.season)
+
+            is PlayerState.Event.OpenSubtitlesEpisodeChanged ->
+                openSubtitlesHandler.onEpisodeChanged(host, event.episode)
+
+            is PlayerState.Event.OpenSubtitlesMediaTypeChanged ->
+                openSubtitlesHandler.onMediaTypeChanged(host, event.mediaType)
+
+            is PlayerState.Event.OpenSubtitlesCandidateSelected ->
+                openSubtitlesHandler.onCandidateSelected(host, event.candidate)
+
+            PlayerState.Event.OpenSubtitlesSearchSubmitted ->
+                openSubtitlesHandler.onSearchSubmitted(host)
+
+            is PlayerState.Event.OpenSubtitlesTrackSelected ->
+                openSubtitlesHandler.onTrackSelected(host, event.item, event.currentPosMs)
+
+            is PlayerState.Event.ExternalSubtitleCleared ->
+                openSubtitlesHandler.onExternalSubtitleCleared(host, event.currentPosMs)
+
+            is PlayerState.Event.SubtitleSyncOffsetChanged ->
+                openSubtitlesHandler.onSubtitleSyncOffsetChanged(host, event.offsetMs)
 
             is PlayerState.Event.AdaptiveQualityLimitSelected -> {
                 val limit = preferredQualityForLabel(event.quality) ?: return

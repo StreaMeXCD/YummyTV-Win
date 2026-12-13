@@ -36,9 +36,11 @@ import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.keepVide
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerBrightnessPercentKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.mobilePlayerGestureTutorialDismissedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.nextEpisodeSwitchDelaySecondsKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.openSubtitlesLanguageKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.pictureInPictureEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerBufferProfileKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerControlsAutoHideSecondsKey
+import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerDiagnosticsOverlayEnabledKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerOrientationModeKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerPlaybackSpeedKey
 import su.afk.yummy.tv.core.preferences.settings.SettingsPreferenceKeys.playerResizeModeKey
@@ -99,6 +101,13 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
 
     override val pictureInPictureEnabled: Flow<Boolean> =
         store.boolean(pictureInPictureEnabledKey, true)
+
+    override val playerDiagnosticsOverlayEnabled: Flow<Boolean> =
+        store.boolean(playerDiagnosticsOverlayEnabledKey, false)
+
+    override val openSubtitlesLanguage: Flow<String> = store.data.map { prefs ->
+        prefs[openSubtitlesLanguageKey]?.trim().orEmpty().ifBlank { PlayerSettingsStore.DEFAULT_OPEN_SUBTITLES_LANGUAGE }
+    }.distinctUntilChanged()
 
     override val holdToConfirmEnabled: Flow<Boolean> =
         store.boolean(holdToConfirmEnabledKey, true)
@@ -250,6 +259,9 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
     override suspend fun setPictureInPictureEnabled(enabled: Boolean) =
         store.setBoolean(pictureInPictureEnabledKey, enabled)
 
+    override suspend fun setPlayerDiagnosticsOverlayEnabled(enabled: Boolean) =
+        store.setBoolean(playerDiagnosticsOverlayEnabledKey, enabled)
+
     override suspend fun setHoldToConfirmEnabled(enabled: Boolean) =
         store.setBoolean(holdToConfirmEnabledKey, enabled)
 
@@ -346,6 +358,11 @@ internal class DataStorePlayerSettingsStore @Inject constructor(
             prefs[subtitleOffsetKey] = settings.offset
                 .coerceIn(MIN_SUBTITLE_OFFSET_PERCENT, MAX_SUBTITLE_OFFSET_PERCENT)
         }
+    }
+
+    override suspend fun setOpenSubtitlesLanguage(language: String) {
+        val normalized = language.trim().lowercase()
+        store.edit { prefs -> prefs[openSubtitlesLanguageKey] = normalized }
     }
 
     override suspend fun setAnime4kDubbing(animeId: Int, dubbing: String) {

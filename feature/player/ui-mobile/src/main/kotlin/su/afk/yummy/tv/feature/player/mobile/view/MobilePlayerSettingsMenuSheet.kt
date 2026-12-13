@@ -14,7 +14,7 @@ import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -58,8 +58,8 @@ internal fun MobilePlayerSettingsMenuSheet(
     // иначе стрелка раскрывала бы главное меню, которого пользователь не открывал.
     val goBack = {
         when {
+            page == MobilePlayerSettingsPage.OpenSubtitles -> page = MobilePlayerSettingsPage.Subtitles
             initialPage != MobilePlayerSettingsPage.Root && page == initialPage -> onDismiss()
-            page == MobilePlayerSettingsPage.VideoEnhancement -> page = MobilePlayerSettingsPage.Display
             else -> page = MobilePlayerSettingsPage.Root
         }
     }
@@ -98,11 +98,42 @@ internal fun MobilePlayerSettingsMenuSheet(
                         onTrackSelected = actions.onSubtitleTrackSelected,
                     )
                 }
+                if (model.openSubtitlesAvailable) {
+                    MobilePlayerMenuRow(
+                        icon = Icons.Filled.Search,
+                        label = stringResource(R.string.player_opensubtitles_find_action),
+                        trailing = MobilePlayerMenuRowTrailing.Navigate(
+                            model.openSubtitles.language.uppercase().takeIf { it.isNotBlank() },
+                        ),
+                        onClick = {
+                            actions.onOpenSubtitlesOpened()
+                            page = MobilePlayerSettingsPage.OpenSubtitles
+                        },
+                    )
+                }
+                MobilePlayerSubtitleSyncSection(
+                    offsetMs = model.subtitleSyncOffsetMs,
+                    onOffsetChange = actions.onSubtitleSyncOffsetChange,
+                )
                 MobilePlayerSubtitleStyleSection(
                     style = model.subtitleStyle,
                     onStyleChange = actions.onSubtitleStyleChange,
                 )
             }
+
+            MobilePlayerSettingsPage.OpenSubtitles -> MobilePlayerOpenSubtitlesPage(
+                state = model.openSubtitles,
+                activeExternalSubtitleId = model.activeExternalSubtitleId,
+                onLanguageChange = actions.onOpenSubtitlesLanguageChange,
+                onQueryChange = actions.onOpenSubtitlesQueryChange,
+                onSeasonChange = actions.onOpenSubtitlesSeasonChange,
+                onEpisodeChange = actions.onOpenSubtitlesEpisodeChange,
+                onMediaTypeChange = actions.onOpenSubtitlesMediaTypeChange,
+                onCandidateSelected = actions.onOpenSubtitlesCandidateSelected,
+                onSearchSubmit = actions.onOpenSubtitlesSearchSubmit,
+                onItemSelected = actions.onOpenSubtitlesTrackSelected,
+                onBack = goBack,
+            )
 
             MobilePlayerSettingsPage.AudioTrack -> Column(modifier = Modifier.fillMaxWidth()) {
                 MobilePlayerMenuPageHeader(
@@ -178,13 +209,6 @@ internal fun MobilePlayerSettingsMenuSheet(
                         onClick = { actions.onStabilizationChange(!model.stabilizationEnabled) },
                     )
                 }
-                MobilePlayerMenuRow(
-                    icon = Icons.Filled.HighQuality,
-                    label = stringResource(R.string.player_video_enhancement_title),
-                    subtitle = stringResource(R.string.player_video_enhancement_hint),
-                    trailing = MobilePlayerMenuRowTrailing.Navigate(model.videoEnhancementMode.label()),
-                    onClick = { page = MobilePlayerSettingsPage.VideoEnhancement },
-                )
             }
 
             // Режимы взаимоисключающие: список с одной отметкой, как у масштаба.
@@ -234,8 +258,7 @@ private fun MobilePlayerMenuRoot(
                 onClick = { onNavigate(MobilePlayerSettingsPage.AudioTrack) },
             )
         }
-        // Выбор субтитров есть только у Alloha (см. PlayerTrackMenu.showSubtitleChoice): для остальных пункт не нужен.
-        if (model.showSubtitleTracks) {
+        if (model.showSubtitleTracks || model.openSubtitlesAvailable) {
             MobilePlayerMenuRow(
                 icon = Icons.Filled.Subtitles,
                 label = stringResource(R.string.player_menu_subtitles),
@@ -243,7 +266,7 @@ private fun MobilePlayerMenuRoot(
                     if (model.showSubtitleTracks) {
                         model.subtitleTrackNames.getOrNull(model.selectedSubtitleTrackIndex)
                     } else {
-                        null
+                        stringResource(R.string.player_subtitles_off)
                     },
                 ),
                 onClick = { onNavigate(MobilePlayerSettingsPage.Subtitles) },
@@ -272,6 +295,12 @@ private fun MobilePlayerMenuRoot(
             label = stringResource(R.string.player_menu_display),
             trailing = MobilePlayerMenuRowTrailing.Navigate(),
             onClick = { onNavigate(MobilePlayerSettingsPage.Display) },
+        )
+        MobilePlayerMenuRow(
+            icon = Icons.Filled.HighQuality,
+            label = stringResource(R.string.player_video_enhancement_title),
+            trailing = MobilePlayerMenuRowTrailing.Navigate(model.videoEnhancementMode.label()),
+            onClick = { onNavigate(MobilePlayerSettingsPage.VideoEnhancement) },
         )
         if (model.showPictureInPicture || model.showCast) {
             MobilePlayerMenuRow(

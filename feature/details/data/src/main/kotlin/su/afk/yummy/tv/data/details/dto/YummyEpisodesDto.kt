@@ -14,7 +14,15 @@ data class YummyEpisodesDto(
     val seasonNumber: Int? = null,
     /** Смещение, применённое сервером к сериям TMDB; номера в [episodes] уже сдвинуты. */
     val episodeOffset: Int? = null,
+    /** IMDb id (формат `tt...`) из датасета Fribb; null, если не указан. */
+    val imdbId: String? = null,
     val episodes: List<YummyEpisodeDto> = emptyList(),
+)
+
+@Serializable
+data class YummyEpisodeTranslationDto(
+    val title: String? = null,
+    val overview: String? = null,
 )
 
 @Serializable
@@ -26,4 +34,6 @@ data class YummyEpisodeDto(
     /** Своя копия кадра в AVIF на нашем хосте; файла может ещё не быть (404), тогда берётся следующий источник. */
     val previewMirrorUrl: String? = null,
     val stills: List<YummyImageDto>? = null,
+    /** Переводы названий и описаний (`en`, `uk`) из объединённого JSON в статическом S3-зеркале. */
+    val translations: Map<String, YummyEpisodeTranslationDto>? = null,
 )

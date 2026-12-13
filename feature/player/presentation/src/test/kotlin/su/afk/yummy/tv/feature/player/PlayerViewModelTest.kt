@@ -143,6 +143,7 @@ class PlayerViewModelTest : BaseUnitTest() {
         analytics = analytics,
         allohaSource = allohaSource,
         defaultSource = defaultSource,
+        openSubtitlesHandler = mockk(relaxed = true),
         connectivity = connectivity,
     )
 
@@ -413,6 +414,21 @@ class PlayerViewModelTest : BaseUnitTest() {
         verify(exactly = 0) {
             analytics.eventPlaybackError(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
+    }
+
+    @Test
+    fun `audio output error is tracked as a plain event and skips quality auto-fallback`() {
+        val vm = createViewModel()
+
+        vm.setEvent(
+            PlayerState.Event.PlaybackError(message = "AudioTrack init failed", errorCode = "ERROR_CODE_AUDIO_TRACK_INIT_FAILED"),
+        )
+
+        verify(exactly = 1) { analytics.eventAudioOutputError(any(), any(), any(), any(), any(), any()) }
+        verify(exactly = 0) {
+            analytics.eventPlaybackError(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+        verify(exactly = 0) { analytics.eventQualityAutoFallback(any(), any(), any(), any()) }
     }
 
     @Test

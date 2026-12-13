@@ -5,7 +5,9 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -22,12 +24,9 @@ import su.afk.yummy.tv.core.storage.anime.AnimeDetailsCache
 import su.afk.yummy.tv.core.storage.anime.AnimeDetailsEntry
 import su.afk.yummy.tv.core.storage.anime.AnimeStorage
 import su.afk.yummy.tv.core.storage.document.DocumentCacheStorage
-import su.afk.yummy.tv.core.storage.watchprogress.WatchProgressStorage
 import su.afk.yummy.tv.core.testing.BaseUnitTest
 import su.afk.yummy.tv.data.details.dto.YaniAnimeVideosDto
 import su.afk.yummy.tv.data.details.network.YaniAnimeApi
-import su.afk.yummy.tv.data.details.network.YummyEpisodeFlagsApi
-import su.afk.yummy.tv.data.details.network.YummyEpisodesApi
 import su.afk.yummy.tv.domain.anime.repository.ExtraVideoRepository
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -63,16 +62,19 @@ class YaniAnimeRepositoryVideosTest : BaseUnitTest() {
 
     private fun createRepository(
         extraVideoRepositories: Set<ExtraVideoRepository> = emptySet(),
-    ) = YaniAnimeRepository(
+    ) = YaniAnimeVideosRepository(
         api = api,
-        episodesApi = mockk<YummyEpisodesApi>(relaxed = true),
-        episodeFlagsBackupApi = mockk<YummyEpisodeFlagsApi>(relaxed = true),
         animeStorage = animeStorage,
-        accountStorage = mockk<AccountStorage>(relaxed = true),
         settingsStore = settingsStore,
-        watchProgressStore = mockk<WatchProgressStorage>(relaxed = true),
         documentCache = passThroughDocumentCache(),
         extraVideoRepositories = extraVideoRepositories,
+        detailsRepository = testDetailsRepository(
+            api = api,
+            animeStorage = animeStorage,
+            accountStorage = mockk<AccountStorage>(relaxed = true),
+            settingsStore = settingsStore,
+        ),
+        detailsScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     )
 
     private fun passThroughDocumentCache(): DocumentCacheStorage = object : DocumentCacheStorage {

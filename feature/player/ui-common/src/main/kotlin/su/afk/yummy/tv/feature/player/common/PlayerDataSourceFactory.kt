@@ -24,17 +24,23 @@ class PlayerDataSourceFactory @Inject constructor(
         okHttpClient.newBuilder()
             .addInterceptor(OkCdnFailoverInterceptor())
             .addInterceptor { chain ->
-                // Alloha's edge hash rotates during playback; only requests that carry it are touched.
-                val fresh = AllohaEdgeHash.current
+                // Alloha's tokens rotate during playback and differ between playlists (playlist_hash / pnc)
+                // and media segments (edge_hash); only requests marked as Alloha are touched.
+                // Checking REQUEST_MARKER in addition to HEADER ensures we still inject the right token
+                // and count loaded bytes even if the initial WebSocket hash missed the startup timeout.
                 val request = chain.request()
-                val alloha = request.header(AllohaEdgeHash.HEADER) != null
-                val response = chain.proceed(
-                    if (fresh != null && alloha) {
-                        request.newBuilder().header(AllohaEdgeHash.HEADER, fresh).build()
-                    } else {
-                        request
-                    },
-                )
+                val hasMarker = request.header(AllohaEdgeHash.REQUEST_MARKER) != null
+                val alloha = hasMarker || request.header(AllohaEdgeHash.HEADER) != null
+                val outgoing = if (alloha) {
+                    val token = AllohaEdgeHash.tokenForRequest(request.url.toString())
+                    request.newBuilder().apply {
+                        if (hasMarker) removeHeader(AllohaEdgeHash.REQUEST_MARKER)
+                        if (token != null) header(AllohaEdgeHash.HEADER, token)
+                    }.build()
+                } else {
+                    request
+                }
+                val response = chain.proceed(outgoing)
                 if (alloha && response.isSuccessful) {
                     response.body.contentLength().takeIf { it > 0 }?.let(AllohaEdgeHash.bytesLoaded::addAndGet)
                 }

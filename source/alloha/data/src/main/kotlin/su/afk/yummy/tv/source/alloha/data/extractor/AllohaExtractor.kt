@@ -2,7 +2,8 @@
 package su.afk.yummy.tv.source.alloha.data.extractor
 
 import android.content.Context
-import android.webkit.WebSettings
+import android.content.res.Configuration
+import android.os.Build
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -11,13 +12,13 @@ import okhttp3.OkHttpClient
 import su.afk.yummy.tv.core.analytics.api.AnalyticsTracker
 import su.afk.yummy.tv.core.analytics.api.PersistedLogTags
 import su.afk.yummy.tv.core.common.player.AllohaEdgeHash
-import su.afk.yummy.tv.core.network.di.AllohaOkHttp
 import su.afk.yummy.tv.core.common.player.PlayerStreamResolveStatus
 import su.afk.yummy.tv.core.common.player.isAllohaPlayerUrl
-import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
-import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
+import su.afk.yummy.tv.core.network.di.AllohaOkHttp
 import su.afk.yummy.tv.domain.player.model.PlayerStreamRequest
 import su.afk.yummy.tv.domain.player.model.PlayerStreamResolveResult
+import su.afk.yummy.tv.feature.player.extractor.PlayerStreamExtractor
+import su.afk.yummy.tv.feature.player.extractor.common.logExtractorFailure
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,13 +40,10 @@ internal class AllohaExtractor @Inject constructor(
     @Volatile
     private var appContext: Context? = null
 
-    // The system WebView's own user agent, read as a string (no WebView is created), like the site's player
-    // in a WebView sends it. Picked once and reused for every session: re-randomising it on each open would
-    // present the site a fresh browser identity from one address every time, which is what a bot farm looks like.
+    // Android WebView UA built from Build.* and a per-install seeded Chrome version from a pool of
+    // real WebView releases (no android.webkit.WebView dependency or Chromium startup).
     private val sessionUserAgent: String by lazy {
-        val context = appContext
-        val system = context?.let { runCatching { WebSettings.getDefaultUserAgent(it) }.getOrNull() }
-        system ?: FALLBACK_USER_AGENT
+        buildSystemWebViewUserAgent(appContext)
     }
 
     // Read once per process; the seed behind it is saved per install.
@@ -64,6 +62,7 @@ internal class AllohaExtractor @Inject constructor(
             userAgent = sessionUserAgent,
             fingerprint = clientProfile.fingerprint,
             analytics = analyticsTracker,
+            appPackageName = appContext?.packageName,
         )
     }
 
@@ -81,11 +80,13 @@ internal class AllohaExtractor @Inject constructor(
             activeReporter = null
             current
         }
-        if (socket == null && reporter == null) return false
+        if (socket == null && reporter == null) {
+            AllohaEdgeHash.resetDiagnostics()
+            return false
+        }
         socket?.close()
         reporter?.close()
-        AllohaEdgeHash.current = null
-        AllohaEdgeHash.bytesLoaded.set(0L)
+        AllohaEdgeHash.resetDiagnostics()
         return true
     }
 
@@ -112,8 +113,22 @@ internal class AllohaExtractor @Inject constructor(
         }
         request.onStatus(PlayerStreamResolveStatus.RequestingStream)
         // A WebView adds the app package as X-Requested-With to its requests, media ones included.
-        val identified = opened.copy(headers = opened.headers + ("x-requested-with" to context.packageName))
-        return buildAllohaStream(withSocket(identified, iframeUrl, request.positionMs, request.durationMs), request.autoQualityLabel)
+        // REQUEST_MARKER is stripped by PlayerDataSourceFactory before hitting the network.
+        val identified = opened.copy(
+            headers = opened.headers +
+                ("x-requested-with" to context.packageName) +
+                (AllohaEdgeHash.REQUEST_MARKER to "1"),
+        )
+        return buildAllohaStream(
+            withSocket(
+                opened = identified,
+                iframeUrl = iframeUrl,
+                preferredQualityLabel = request.autoQualityLabel,
+                positionMs = request.positionMs,
+                durationMs = request.durationMs,
+            ),
+            request.autoQualityLabel,
+        )
     }
 
     /**
@@ -124,14 +139,30 @@ internal class AllohaExtractor @Inject constructor(
     private suspend fun withSocket(
         opened: AllohaOpenedSession,
         iframeUrl: String,
+        preferredQualityLabel: String?,
         positionMs: () -> Long,
         durationMs: () -> Long,
     ): AllohaOpenedSession {
-        val ticket = opened.socketTicket ?: return opened
         releaseSession()
+        AllohaEdgeHash.authKeyPresent = opened.authKeyPresent
+        AllohaEdgeHash.mirrorPicked = opened.mirrorPicked
+        AllohaEdgeHash.fingerprintFallback = clientProfile.fingerprint
+        val ticket = opened.socketTicket ?: return opened
+        AllohaEdgeHash.manifestTokens = ticket.playlistTokens
         val track = opened.sources.audioTracks.let { tracks -> tracks.firstOrNull { it.isDefault } ?: tracks.first() }
-        val resolution = track.qualities.keys.maxByOrNull { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
+        val selectedEntry = preferredQualityLabel?.let { label ->
+            track.qualities[label]?.let { url -> label to url }
+        } ?: track.qualities.entries.maxByOrNull {
+            it.key.filter(Char::isDigit).toIntOrNull() ?: 0
+        }?.toPair()
+        val resolution = selectedEntry?.first
             ?.filter(Char::isDigit).orEmpty().ifEmpty { "1080" }
+        val manifestUrl = selectedEntry?.second.orEmpty()
+        analyticsTracker.log(LOG_TAG) {
+            val chromeMajor = CHROME_MAJOR.find(sessionUserAgent)?.groupValues?.get(1) ?: "-"
+            "session start uaChrome=$chromeMajor resolution=$resolution audioId=${track.id} " +
+                "authKey=${opened.authKeyPresent} mirror=${opened.mirrorPicked ?: "-"}"
+        }
         val socket = AllohaPlaybackSocket(
             client = httpClient,
             userAgent = sessionUserAgent,
@@ -145,9 +176,7 @@ internal class AllohaExtractor @Inject constructor(
                 client = httpClient,
                 ticket = view,
                 stream = AllohaPlayedStream(
-                    manifestUrl = track.qualities.entries.maxByOrNull {
-                        it.key.filter(Char::isDigit).toIntOrNull() ?: 0
-                    }?.value.orEmpty(),
+                    manifestUrl = manifestUrl,
                     audioLabel = track.label,
                     qualityHeight = resolution.toIntOrNull() ?: 0,
                 ),
@@ -164,6 +193,10 @@ internal class AllohaExtractor @Inject constructor(
             activeSocket = socket
             activeReporter = reporter
         }
+        AllohaEdgeHash.onTrackChanged = { newResolution, newAudioId ->
+            socket.updateTrack(newResolution, newAudioId)
+        }
+        AllohaEdgeHash.awaitStreamToken = socket::awaitFreshToken
         val hash = try {
             socket.open(ticket, resolution = resolution, audioId = track.id)
         } catch (cancelled: CancellationException) {
@@ -199,14 +232,46 @@ internal class AllohaExtractor @Inject constructor(
         throw checkNotNull(lastError)
     }
 
+    // Да - дичь но работает ведь, если будет желание переписать кидайте PR, я не против но главное проверьте все раз 20
     private companion object {
         const val LOG_TAG = PersistedLogTags.ALLOHA_EXTRACTOR
+        val CHROME_MAJOR = Regex("""Chrome/(\d+)""")
 
-        // Only when the system WebView's user agent cannot be read.
+        // Запасной UA, если на устройстве не удалось прочитать Build.*.
         const val FALLBACK_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0"
+        const val TABLET_MIN_WIDTH_DP = 600
         const val MAX_ATTEMPTS = 2
         const val RETRY_DELAY_MS = 500L
         const val MAX_REASON_LENGTH = 80
+
+        /** Реальные релизные версии Android System WebView: выбирается одна на установку по seed. */
+        val WEBVIEW_CHROME_VERSIONS = listOf(
+            "131.0.6778.200",
+            "132.0.6834.163",
+            "133.0.6943.137",
+            "134.0.6998.135",
+            "135.0.7049.111",
+            "136.0.7103.125",
+        )
+
+        /**
+         * Собирает стандартный UA Android WebView из `Build.*` и детерминированной версии Chrome
+         * на установку — вообще без обращения к `android.webkit.WebView`.
+         */
+        fun buildSystemWebViewUserAgent(context: Context?): String {
+            val release = Build.VERSION.RELEASE?.takeIf { it.isNotBlank() } ?: return FALLBACK_USER_AGENT
+            val model = Build.MODEL?.takeIf { it.isNotBlank() } ?: return FALLBACK_USER_AGENT
+            val buildId = Build.ID?.takeIf { it.isNotBlank() } ?: return FALLBACK_USER_AGENT
+            val seed = context?.let(::allohaInstallSeed)?.toInt() ?: 0
+            val chromeVersion = WEBVIEW_CHROME_VERSIONS[Math.floorMod(seed, WEBVIEW_CHROME_VERSIONS.size)]
+            val isMobile = context?.resources?.configuration?.let { cfg ->
+                val isTv = (cfg.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+                !isTv && cfg.smallestScreenWidthDp < TABLET_MIN_WIDTH_DP
+            } ?: true
+            val mobileToken = if (isMobile) " Mobile" else ""
+            return "Mozilla/5.0 (Linux; Android $release; $model Build/$buildId; wv) " +
+                "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/$chromeVersion$mobileToken Safari/537.36"
+        }
 
         /**
          * Наши ошибки открытия уже несут текст вида «Alloha: bnsi HTTP 403» — префикс снимаем;

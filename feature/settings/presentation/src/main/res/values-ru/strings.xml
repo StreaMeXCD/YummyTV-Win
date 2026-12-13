@@ -94,6 +94,10 @@
     <string name="settings_details_button_move_up">Переместить выше</string>
     <string name="settings_details_button_move_down">Переместить ниже</string>
     <string name="settings_watch_next_label">Продолжить просмотр</string>
+    <string name="settings_seasonal_auto">Автоматически (по дате)</string>
+    <string name="settings_seasonal_halloween">Хэллоуин</string>
+    <string name="settings_seasonal_new_year">Новый год</string>
+    <string name="settings_seasonal_selected">Выбрано</string>
     <string name="settings_seasonal_decorations">Праздничное оформление</string>
     <string name="settings_seasonal_decorations_halloween">Хэллоуинское оформление: с 20.10 по 02.11</string>
     <string name="settings_seasonal_decorations_new_year">Новогоднее оформление: с 15.12 по 20.01</string>
@@ -107,6 +111,8 @@
     <string name="settings_app_logs_recording_label">Запись логов</string>
     <string name="settings_app_logs_recording_enabled">Включена. Логи пишутся в файл, их можно отправить через «Поделиться логами»</string>
     <string name="settings_app_logs_recording_disabled">Выключена. При выключении записанные логи удаляются</string>
+    <string name="settings_player_diagnostics_overlay_label">Отображать информацию о видео</string>
+    <string name="settings_player_diagnostics_overlay_enabled">Поверх видео в плеере показываются буфер, кодек, битрейт и система</string>
     <string name="settings_log_recording_confirm_title">Включить запись логов?</string>
     <string name="settings_log_recording_confirm_message">Запись логов заработает после перезапуска. Приложение сейчас закроется и откроется заново.</string>
     <string name="settings_log_recording_confirm">Перезапустить</string>
@@ -162,8 +168,8 @@
     <string name="settings_video_enhancement_label">Улучшение видео</string>
     <string name="settings_video_enhancement_off">Выкл</string>
     <string name="settings_video_enhancement_sharpen">Резкость</string>
-    <string name="settings_video_enhancement_quality">Anime4K</string>
-    <string name="settings_video_enhancement_hint">Резкость и Anime4K обрабатывают кадр на GPU: настройки изображения телевизора (режим картинки, яркость, цвет) при этом не действуют</string>
+    <string name="settings_video_enhancement_quality">Апскейл</string>
+    <string name="settings_video_enhancement_hint">Резкость и Апскейл обрабатывают кадр на GPU: настройки изображения телевизора (режим картинки, яркость, цвет) при этом не действуют</string>
     <string name="settings_keep_video_enhancement_on_drops_title">Не отключать улучшение при дропе кадров</string>
     <string name="settings_keep_video_enhancement_on_drops_hint">Улучшение видео остаётся включённым, даже если пропускаются кадры. Автоматического отключения не будет</string>
     <string name="settings_audio_focus_label">Отключить аудиофокус</string>
@@ -192,6 +198,8 @@
     <string name="settings_yani_application_token_hint">По умолчанию используется публичный токен. Укажите свой публичный токен из https://ru.yummyani.me/dev/applications, чтобы заменить его.\nОн нужен для авторизации приложения и отправляется в заголовке X-Application.</string>
     <string name="settings_yani_application_token_reset">Сбросить токен</string>
     <string name="settings_yani_application_token_reset_hint">Вернуться к встроенному публичному токену</string>
+    <string name="settings_yani_passkey_auth_label">Показывать вход по ключу</string>
+    <string name="settings_yani_passkey_auth_hint">На данный момент API не позволяет сторонним приложениям авторизовываться таким образом.</string>
     <string name="settings_version_label">Версия</string>
     <string name="settings_session_storage_label">Хранилище сессии</string>
     <string name="settings_session_storage_fallback">Запасное (Keystore недоступен)</string>

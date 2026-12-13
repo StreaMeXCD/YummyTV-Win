@@ -94,6 +94,10 @@
     <string name="settings_details_button_move_up">Move up</string>
     <string name="settings_details_button_move_down">Move down</string>
     <string name="settings_watch_next_label">Continue watching</string>
+    <string name="settings_seasonal_auto">Automatic (by date)</string>
+    <string name="settings_seasonal_halloween">Halloween</string>
+    <string name="settings_seasonal_new_year">New Year</string>
+    <string name="settings_seasonal_selected">Selected</string>
     <string name="settings_seasonal_decorations">Seasonal decorations</string>
     <string name="settings_seasonal_decorations_halloween">Halloween decorations: Oct 20 – Nov 2</string>
     <string name="settings_seasonal_decorations_new_year">New Year decorations: Dec 15 – Jan 20</string>
@@ -107,6 +111,8 @@
     <string name="settings_app_logs_recording_label">Log recording</string>
     <string name="settings_app_logs_recording_enabled">On. Logs are saved to a file and can be shared from the About section</string>
     <string name="settings_app_logs_recording_disabled">Off. Turning it off deletes the recorded logs</string>
+    <string name="settings_player_diagnostics_overlay_label">Show video info</string>
+    <string name="settings_player_diagnostics_overlay_enabled">Shows buffer, codec, bitrate, and system info over the video</string>
     <string name="settings_log_recording_confirm_title">Enable log recording?</string>
     <string name="settings_log_recording_confirm_message">Log recording turns on after the app restarts. The app will close and open again now.</string>
     <string name="settings_log_recording_confirm">Restart</string>
@@ -162,8 +168,8 @@
     <string name="settings_video_enhancement_label">Video enhancement</string>
     <string name="settings_video_enhancement_off">Off</string>
     <string name="settings_video_enhancement_sharpen">Sharpen</string>
-    <string name="settings_video_enhancement_quality">Anime4K</string>
-    <string name="settings_video_enhancement_hint">Sharpen and Anime4K process frames on the GPU: the TV picture settings (picture mode, brightness, color) don\'t apply while they are on</string>
+    <string name="settings_video_enhancement_quality">Upscale</string>
+    <string name="settings_video_enhancement_hint">Sharpen and Upscale process frames on the GPU: the TV picture settings (picture mode, brightness, color) don\'t apply while they are on</string>
     <string name="settings_keep_video_enhancement_on_drops_title">Keep enhancement on frame drops</string>
     <string name="settings_keep_video_enhancement_on_drops_hint">Video enhancement stays on even when frames drop. It is no longer turned off automatically</string>
     <string name="settings_audio_focus_label">Disable audio focus</string>
@@ -195,6 +201,8 @@
     <string name="settings_yani_application_token_hint">A public token is used by default. Add your own public token from https://ru.yummyani.me/dev/applications to override it.\nRequired for authorizing the app: the token is sent in the X-Application header.</string>
     <string name="settings_yani_application_token_reset">Reset token</string>
     <string name="settings_yani_application_token_reset_hint">Go back to the built-in public token</string>
+    <string name="settings_yani_passkey_auth_label">Show passkey sign-in</string>
+    <string name="settings_yani_passkey_auth_hint">Currently the API does not allow third-party apps to sign in this way.</string>
     <string name="settings_version_label">Version</string>
     <string name="settings_session_storage_label">Session storage</string>
     <string name="settings_session_storage_fallback">Fallback (Keystore unavailable)</string>

@@ -113,8 +113,9 @@ class SettingsViewModel @Inject internal constructor(
                         },
                         homeBlocks = snapshot.homeBlocks.toImmutableList(),
                         detailsSections = snapshot.detailsSections.toImmutableList(),
+                        seasonalThemeOverride = snapshot.seasonalThemeOverride,
                         seasonalDecorationsEnabled = snapshot.seasonalDecorationsEnabled,
-                        seasonalTheme = seasonalThemeAt(appClock.nowMillis()),
+                        seasonalTheme = snapshot.seasonalThemeOverride ?: seasonalThemeAt(appClock.nowMillis()),
                         newEpisodesSources = snapshot.newEpisodesSources,
                         showLibraryTitleYear = snapshot.showLibraryTitleYear,
                         libraryContinueWatchingCardSize = snapshot.libraryContinueWatchingCardSize,
@@ -163,6 +164,9 @@ class SettingsViewModel @Inject internal constructor(
         settingsStore.playerSubtitleStyle
             .onEach { style -> setState { copy(subtitleStyle = style) } }
             .launchIn(viewModelScope)
+        settingsStore.yaniPasskeyAuthVisible
+            .onEach { visible -> setState { copy(yaniPasskeyAuthVisible = visible) } }
+            .launchIn(viewModelScope)
         settingsStore.mobilePlayerGestureTutorialDismissed
             .onEach { dismissed ->
                 setState { copy(mobilePlayerGestureTutorialDismissed = dismissed) }
@@ -198,6 +202,9 @@ class SettingsViewModel @Inject internal constructor(
         }
         settingsStore.appLogRecordingEnabled
             .onEach { enabled -> setState { copy(appLogRecordingEnabled = enabled) } }
+            .launchIn(viewModelScope)
+        settingsStore.playerDiagnosticsOverlayEnabled
+            .onEach { enabled -> setState { copy(playerDiagnosticsOverlayEnabled = enabled) } }
             .launchIn(viewModelScope)
         tvIntegration.previewChannelBrowsable
             .onEach { setState { copy(isPreviewChannelBrowsable = it) } }
@@ -289,6 +296,10 @@ class SettingsViewModel @Inject internal constructor(
             is SettingsState.Event.TitleCardLayoutSelected -> viewModelScope.launch {
                 analytics.eventTitleCardLayoutSelected(event.layout)
                 settingsStore.setTitleCardLayout(event.layout)
+            }
+
+            is SettingsState.Event.SeasonalThemeSelected -> viewModelScope.launch {
+                settingsStore.selectSeasonalTheme(event.theme)
             }
 
             SettingsState.Event.SeasonalDecorationsToggled -> viewModelScope.launch {
@@ -547,6 +558,10 @@ class SettingsViewModel @Inject internal constructor(
                 }
             }
 
+            SettingsState.Event.YaniPasskeyAuthVisibleToggled -> viewModelScope.launch {
+                settingsStore.setYaniPasskeyAuthVisible(!currentState.yaniPasskeyAuthVisible)
+            }
+
             is SettingsState.Event.InterfaceLanguageSelected -> {
                 if (event.language == currentState.interfaceLanguage) return
                 interfaceLanguagePreferences.select(event.language)
@@ -704,6 +719,12 @@ class SettingsViewModel @Inject internal constructor(
                 // Перезапуск — только после того, как флаг записан в DataStore.
                 settingsStore.setAppLogRecordingEnabled(true)
                 setEffect(SettingsState.Effect.ColdRestartApplication)
+            }
+
+            SettingsState.Event.PlayerDiagnosticsOverlayToggled -> viewModelScope.launch {
+                val enabled = !currentState.playerDiagnosticsOverlayEnabled
+                analytics.eventPlayerDiagnosticsOverlayToggled(enabled)
+                settingsStore.setPlayerDiagnosticsOverlayEnabled(enabled)
             }
 
             SettingsState.Event.ReleaseNotesRequested -> loadReleaseNotes()
