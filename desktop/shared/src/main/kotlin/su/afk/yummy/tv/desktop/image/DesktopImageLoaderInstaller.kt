@@ -12,16 +12,14 @@ import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import su.afk.yummy.tv.android.image.StaticAssetCacheStrategy
 import su.afk.yummy.tv.android.image.YaniStaticHostMapper
-import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorConfig
+import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorFallbackInitializer
 import su.afk.yummy.tv.core.network.okHttpKtorClient
-import su.afk.yummy.tv.core.network.statics.AppVersionHeaderPlugin
-import su.afk.yummy.tv.core.network.yummy.SiteApiConfig
+import su.afk.yummy.tv.core.network.yummy.StaticMirrorAuthConfig
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailFetcher
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailKeyer
 import su.afk.yummy.tv.core.utils.episode.EpisodeThumbnailResolver
 import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import javax.inject.Inject
-import javax.inject.Named
 import javax.inject.Singleton
 
 /** Windows-версия CoilImageLoaderInstaller из :app: тот же набор компонентов, без AVIF/анимированного WebP. */
@@ -30,18 +28,14 @@ class DesktopImageLoaderInstaller @Inject internal constructor(
     private val okHttpClient: OkHttpClient,
     private val episodeThumbnailResolver: EpisodeThumbnailResolver,
     private val kodikThumbnailCacheIO: KodikThumbnailCacheIO,
-    private val siteApiConfig: SiteApiConfig,
-    @param:Named("appVersionName") private val appVersionName: String,
+    private val posterMirrorFallbackInitializers: Set<@JvmSuppressWildcards PosterMirrorFallbackInitializer>,
 ) {
     @OptIn(ExperimentalCoilApi::class)
     fun install() {
+        // Запасные источники постеров (на Android — AppStartupRunner).
+        posterMirrorFallbackInitializers.forEach { it.register() }
         SingletonImageLoader.setSafe { context ->
-            val imageHttpClient = okHttpKtorClient(okHttpClient) {
-                install(AppVersionHeaderPlugin) {
-                    host = { PosterMirrorConfig.host }
-                    version = appVersionName
-                }
-            }
+            val imageHttpClient = okHttpKtorClient(okHttpClient)
             ImageLoader.Builder(context)
                 .crossfade(true)
                 .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.2).build() }
@@ -58,7 +52,11 @@ class DesktopImageLoaderInstaller @Inject internal constructor(
                     add(
                         KtorNetworkFetcherFactory(
                             httpClient = { imageHttpClient },
-                            cacheStrategy = { StaticAssetCacheStrategy(staticPrefix = { siteApiConfig.staticBaseUrl }) },
+                            cacheStrategy = {
+                                StaticAssetCacheStrategy(
+                                    staticPrefixes = { StaticMirrorAuthConfig.baseUrls.map { base -> "${base.trimEnd('/')}/static/" } },
+                                )
+                            },
                         ),
                     )
                 }

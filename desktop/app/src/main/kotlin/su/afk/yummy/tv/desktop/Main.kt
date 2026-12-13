@@ -38,8 +38,6 @@ import kotlin.reflect.KClass
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import dagger.hilt.android.DesktopEntryPoints
-import su.afk.yummy.tv.core.designsystem.locals.LocalStaticBaseUrl
-import su.afk.yummy.tv.core.model.anime.utils.PosterMirrorConfig
 import su.afk.yummy.tv.desktop.di.DaggerDesktopComponent
 import su.afk.yummy.tv.desktop.shim.DesktopBackDispatcher
 import su.afk.yummy.tv.desktop.shim.DesktopViewModels
@@ -59,7 +57,6 @@ import su.afk.yummy.tv.core.network.BuildConfig as NetworkBuildConfig
 fun main(args: Array<String>) {
     if (args.firstOrNull() == "--player-selftest") return runPlayerSelfTest(args.drop(1))
     DesktopAppVersion.name = NetworkBuildConfig.VERSION_NAME
-    PosterMirrorConfig.host = NetworkBuildConfig.STATIC_HOST
 
     val component = DaggerDesktopComponent.factory().create(DesktopApplicationContext)
     DesktopEntryPoints.component = component
@@ -72,7 +69,6 @@ fun main(args: Array<String>) {
     component.imageLoaderInstaller().install()
 
     val mainGraph = component.mainGraph()
-    val siteApiConfig = component.siteApiConfig()
     // Один стор на окно — как у Activity на Android.
     val viewModelStoreOwner = object : ViewModelStoreOwner, HasDefaultViewModelProviderFactory {
         override val viewModelStore = ViewModelStore()
@@ -200,7 +196,6 @@ fun main(args: Array<String>) {
                 CompositionLocalProvider(
                     LocalViewModelStoreOwner provides viewModelStoreOwner,
                     LocalConfiguration provides configuration,
-                    LocalStaticBaseUrl provides siteApiConfig.staticBaseUrl,
                 ) {
                     MobileAccountChooserHost(
                         onPrepareGraph = { accountChanged ->

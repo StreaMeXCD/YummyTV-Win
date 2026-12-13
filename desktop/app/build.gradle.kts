@@ -44,7 +44,10 @@ val prepareVlcRuntime by tasks.registering(Sync::class) {
 compose.desktop {
     application {
         mainClass = "su.afk.yummy.tv.desktop.MainKt"
-        jvmArgs += listOf("-Xmx1024m", "-Dfile.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8")
+        jvmArgs += listOf(
+            "-Xmx1024m", "-Dfile.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8",
+            "-Dyummytv.desktopVersion=" + providers.gradleProperty("yummytv.msiVersion").get(),
+        )
         nativeDistributions {
             targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi)
             packageName = "YummyTV"

@@ -9,6 +9,8 @@ object Build {
     @JvmField val PRODUCT: String = "desktop"
     @JvmField val HARDWARE: String = System.getProperty("os.arch") ?: "x86_64"
     @JvmField val FINGERPRINT: String = "desktop"
+    /** Пусто: Alloha собирает из Build «User-Agent Android WebView» и при пустом ID берёт свой запасной. */
+    @JvmField val ID: String = ""
     @JvmField val SUPPORTED_ABIS: Array<String> = arrayOf("x86_64")
 
     object VERSION {

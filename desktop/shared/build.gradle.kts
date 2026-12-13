@@ -55,6 +55,15 @@ val generateBuildConfig by tasks.registering {
                     "STATIC_HOST" to "static.self.made",
                     "YUMMY_TV_API_BASE_URL" to "https://api.self.made/api",
                 ),
+                // S3/CDN-зеркало автора задаётся секретами сборки; без них модуль выключен, как в
+                // Android-сборке без local.properties.
+                "su.afk.yummy.tv.external.s3mirror" to mapOf(
+                    "S3_MIRROR_BASE_URL" to "",
+                    "S3_MIRROR_HEADER_NAME" to "",
+                    "S3_MIRROR_TOKEN" to "",
+                    "S3_POSTERS_FIRST" to "false",
+                    "S3_STILLS_FIRST" to "false",
+                ),
             ),
         )
     }

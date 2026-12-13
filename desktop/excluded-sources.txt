@@ -94,3 +94,8 @@ feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/P
 feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/PlayerSystemVolumeController.kt
 feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerVolumeStabilization.kt
 feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/deeplink/LocalVideoDeepLinkResolver.kt
+# 1.32.5: рендереры ExoPlayer для сдвига субтитров (на Windows плеер — VLC, ExoPlayer нет).
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/PlayerRenderersFactory.kt
+feature/player/ui-common/src/main/kotlin/su/afk/yummy/tv/feature/player/common/service/OffsettableTextRenderer.kt
+# 1.32.5: passkey через Android Credential Manager — Windows-замена в shared/.
+feature/account/ui-mobile/src/main/kotlin/su/afk/yummy/tv/feature/account/mobile/account/utils/PasskeyCredentialClient.kt

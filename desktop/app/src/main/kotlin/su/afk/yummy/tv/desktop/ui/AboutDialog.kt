@@ -30,6 +30,12 @@ import androidx.compose.ui.window.rememberDialogState
 
 const val UPSTREAM_URL = "https://github.com/Helandy/YummyTV"
 
+/** Собственная версия Windows-сборки (= версия MSI), передаётся из Gradle как -Dyummytv.desktopVersion. */
+val DESKTOP_VERSION: String = System.getProperty("yummytv.desktopVersion")
+    ?.takeIf(String::isNotBlank)
+    ?.let { if (it.count { c -> c == '.' } == 2 && it.endsWith(".0")) it.removeSuffix(".0") else it }
+    ?: "dev"
+
 /** «О программе»: обязательная атрибуция исходного проекта (CC BY-NC 4.0) и текст NOTICE. */
 @Composable
 fun AboutDialog(onClose: () -> Unit) {
@@ -37,13 +43,13 @@ fun AboutDialog(onClose: () -> Unit) {
     DialogWindow(
         onCloseRequest = onClose,
         title = "О программе YummyTV",
-        state = rememberDialogState(size = DpSize(620.dp, 560.dp)),
+        state = rememberDialogState(size = DpSize(760.dp, 640.dp)),
     ) {
         MaterialTheme(colorScheme = darkColorScheme()) {
             Surface(Modifier.fillMaxSize()) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("YummyTV для Windows", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("Версия ${DesktopAppVersion.name} · неофициальный Windows-порт")
+                    Text("Версия $DESKTOP_VERSION · на базе YummyTV ${DesktopAppVersion.name} · неофициальный Windows-порт")
                     Text("Windows-форк: StreaMeX и Claude ❤️", style = MaterialTheme.typography.titleSmall)
                     Text(
                         "Based on YummyTV — $UPSTREAM_URL",
