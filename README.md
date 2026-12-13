@@ -2,294 +2,76 @@
   <img src="app/src/main/ic_launcher-playstore.png" width="128" height="128" alt="YummyTV logo" />
 </p>
 
-<h1 align="center">YummyTV</h1>
+<h1 align="center">YummyTV для Windows</h1>
 
 <p align="center">
-  Неофициальный клиент <a href="https://yummyani.me/">YummyAnime</a> для Android TV и Android.<br/>
-  Нативный интерфейс, встроенный плеер, библиотека, подписки и удобное управление с пульта.
+  Неофициальная версия YummyTV для Windows 10/11 — каталог и плеер аниме с русской озвучкой на компьютере.
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a> · <a href="README.md">Русский</a>
+  <a href="https://github.com/StreaMeXCD/YummyTV-Win/releases/latest"><b>⬇ Скачать установщик</b></a> ·
+  <a href="https://t.me/+pwOoxQ5IpCkzYjgy">Telegram-канал с обновлениями</a> ·
+  <a href="desktop/CHANGELOG.md">Что нового</a> ·
+  <a href="README.en.md">English</a>
 </p>
 
-> **🪟 YummyTV для Windows** — неофициальный порт этого приложения на Windows 10/11 (форк StreaMeX и Claude ❤️).
-> Исходники, описание и сборка — в папке [`desktop/`](desktop/README.md), журнал изменений — [`desktop/CHANGELOG.md`](desktop/CHANGELOG.md).
-> Установщик — в [Releases](https://github.com/StreaMeXCD/YummyTV-Win/releases), новые версии — в [Telegram-канале](https://t.me/+pwOoxQ5IpCkzYjgy).
-> Based on YummyTV — https://github.com/Helandy/YummyTV · CC BY-NC 4.0, только некоммерческое использование.
+## Установка
 
-<p align="center">
-  <a href="https://github.com/Helandy/YummyTV/releases/latest">
-    <img alt="Download APK" src="https://img.shields.io/badge/Download-APK-2ea44f?style=for-the-badge" />
-  </a>
-  <a href="https://github.com/Helandy/YummyTV/releases/latest">
-    <img alt="Latest release" src="https://img.shields.io/github/v/release/Helandy/YummyTV?style=for-the-badge" />
-  </a>
-  <a href="https://github.com/Helandy/YummyTV/releases">
-    <img alt="Total downloads" src="https://img.shields.io/github/downloads/Helandy/YummyTV/total?style=for-the-badge" />
-  </a>
-  <a href="https://github.com/Helandy/YummyTV/stargazers">
-    <img alt="GitHub stars" src="https://img.shields.io/github/stars/Helandy/YummyTV?style=for-the-badge" />
-  </a>
-</p>
+1. Скачайте `YummyTV-<версия>.msi` со страницы [Releases](https://github.com/StreaMeXCD/YummyTV-Win/releases/latest).
+2. Запустите и следуйте установщику. Java и VLC уже внутри — отдельно ничего ставить не нужно.
+3. Ярлыки появятся в меню «Пуск» и на рабочем столе. Новая версия ставится поверх старой,
+   настройки и вход в аккаунт сохраняются.
 
-<p align="center">
-  <img alt="Android" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" />
-  <img alt="Android TV" src="https://img.shields.io/badge/Android%20TV-supported-4285F4?style=flat-square&logo=androidtv&logoColor=white" />
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white" />
-  <img alt="Media3" src="https://img.shields.io/badge/Player-Media3%20%2F%20ExoPlayer-orange?style=flat-square" />
-</p>
-
----
-
-> [!TIP]
-> 💬 Комьюнити приложения в Telegram: [@etozhesandy_dev](https://t.me/etozhesandy_dev) — новости,
-> обновления и обсуждение.
-
-> [!IMPORTANT]
-> 💼 В поиске работы: [@Etozhesandy](https://t.me/Etozhesandy) (Android, Compose, Kotlin).
-> С вопросами по программе туда не пишите — для этого есть
-> [Issues](https://github.com/Helandy/YummyTV/issues).
-
-## Что это
-
-**YummyTV** — нативное Android-приложение для просмотра аниме с YummyAnime. Проект поддерживает два
-отдельных интерфейса: удобный TV-режим для Android TV / приставок и мобильный режим для смартфонов.
-
-Помимо просмотра, встроенного плеера и библиотеки, приложение включает сообщество (комментарии,
-отзывы, новости, блогеры), социальные функции (профили, поиск пользователей, личные сообщения) и
-скачивание серий для офлайн-просмотра.
-
-На телевизоре приложение рассчитано на пульт, D-pad и крупные элементы интерфейса. На телефоне
-доступны нижняя навигация, жесты в плеере и Picture-in-Picture.
-
-<p align="center">
-  <a href="https://github.com/Helandy/YummyTV/releases/latest"><b>Скачать APK</b></a>
-  ·
-  <a href="#скриншоты"><b>Скриншоты</b></a>
-  ·
-  <a href="#возможности"><b>Возможности</b></a>
-  ·
-  <a href="#для-разработчиков"><b>Для разработчиков</b></a>
-</p>
-
----
-
-## Скриншоты
-
-### Android TV
-
-<div align="center">
-<table align="center">
-  <tr>
-    <td align="center"><b>Главная</b></td>
-    <td align="center"><b>Страница тайтла</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="site/screenshots/tv/home.webp" width="420" alt="Главная" /></td>
-    <td align="center"><img src="site/screenshots/tv/details.webp" width="420" alt="Страница тайтла" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Серии</b></td>
-    <td align="center"><b>Порядок просмотра</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="site/screenshots/tv/episodes.webp" width="420" alt="Серии" /></td>
-    <td align="center"><img src="site/screenshots/tv/viewing-order.webp" width="420" alt="Порядок просмотра" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Каталог</b></td>
-    <td align="center"><b>Библиотека</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="site/screenshots/tv/catalog.webp" width="420" alt="Каталог" /></td>
-    <td align="center"><img src="site/screenshots/tv/library.webp" width="420" alt="Библиотека" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Коллекции</b></td>
-    <td align="center"><b>Расписание</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="site/screenshots/tv/collections.webp" width="420" alt="Коллекции" /></td>
-    <td align="center"><img src="site/screenshots/tv/schedule.webp" width="420" alt="Расписание" /></td>
-  </tr>
-</table>
-</div>
-
-<p align="center">
-  <b>Плеер</b><br/>
-  <img src="site/screenshots/tv/player.webp" width="640" alt="TV player screen" />
-</p>
-
-### Android Mobile
-
-<div align="center">
-<table align="center">
-  <tr>
-    <td align="center"><b>Главная</b></td>
-    <td align="center"><b>Страница тайтла</b></td>
-    <td align="center"><b>Информация о тайтле</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="site/screenshots/mobile/home.webp" width="260" alt="Главная" /></td>
-    <td align="center"><img src="site/screenshots/mobile/details.webp" width="260" alt="Страница тайтла" /></td>
-    <td align="center"><img src="site/screenshots/mobile/title-info.webp" width="260" alt="Информация о тайтле" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Озвучки</b></td>
-    <td align="center"><b>Каталог</b></td>
-    <td align="center"><b>Сообщество</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="site/screenshots/mobile/voices.webp" width="260" alt="Озвучки" /></td>
-    <td align="center"><img src="site/screenshots/mobile/catalog.webp" width="260" alt="Каталог" /></td>
-    <td align="center"><img src="site/screenshots/mobile/community.webp" width="260" alt="Сообщество" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Загрузки</b></td>
-    <td align="center"><b>Профиль</b></td>
-    <td align="center"><b>Настройки плеера</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="site/screenshots/mobile/downloads.webp" width="260" alt="Загрузки" /></td>
-    <td align="center"><img src="site/screenshots/mobile/profile.webp" width="260" alt="Профиль" /></td>
-    <td align="center"><img src="site/screenshots/mobile/player-settings.webp" width="260" alt="Настройки плеера" /></td>
-  </tr>
-</table>
-</div>
-
-
-<p align="center">
-  <b>Плеер</b><br/>
-  <img src="site/screenshots/mobile/player.webp" width="640" alt="Mobile player screen" />
-</p>
-
----
+Установщик не подписан цифровой подписью, поэтому Windows может показать «Неизвестный издатель» —
+нажмите **«Подробнее → Выполнить в любом случае»**.
 
 ## Возможности
 
-### Интерфейс
+- Каталог и поиск, главная с подборками, карточки тайтлов.
+- Выбор серии, озвучки и источника (Kodik, Alloha и др.).
+- «Продолжить просмотр», списки и избранное, вход в аккаунт YummyAnime.
+- Автопропуск опенингов и автопереход к следующей серии.
 
-- 📺 Отдельные интерфейсы для Android TV и Android Mobile.
-- 🎮 Навигация с пульта, D-pad и сенсорного экрана.
-- 🏠 Главная страница с подборками и быстрым продолжением просмотра.
-- 🔎 Поиск по каталогу с фильтрами (жанр, тип, статус, год, сезон, рейтинг, сортировка), а также по
-  студии и режиссёру.
-- 🏆 Топ сериалов и фильмов, расписание выхода серий.
-- 🖼️ Просмотр постеров и скриншотов внутри приложения.
+**Плеер (на движке VLC)**
+- Клик по видео — пауза / продолжить; панель управления появляется при движении мыши.
+- Ползунок громкости: клик по значку выключает звук, колесо мыши меняет громкость.
+- Полный экран (F11), который не сворачивается, когда работаешь на другом мониторе.
+- «Картинка в картинке» (кнопка или P): мини-окно в углу экрана поверх остальных окон.
+- Видео не останавливается, когда переключаешься в другое окно.
 
-### Библиотека и аккаунт
+**Окно и управление**
+- Окно запоминает монитор, размер и положение — открывается там же, где его закрыли.
+- Горизонтальные ряды тайтлов листаются мышью: перетаскиванием и стрелками по краям.
+- Тёмный заголовок окна, вкладка «Настройки» в боковом меню.
 
-- 🔐 Авторизация в аккаунте YummyAnime.
-- 📚 Библиотека: продолжить просмотр, любимые, смотрю, в планах, просмотрено, отложено и брошено.
-- 🔔 Подписки на новые серии выбранных озвучек с предложением подписаться на выходящие тайтлы.
-- ⭐ Избранное, пользовательские списки и оценки.
-- 📄 Страница тайтла: описание, рейтинги, серии с названиями, трейлеры, похожие, порядок просмотра,
-  скриншоты, коллекции и таймер до выхода следующей серии.
+| Клавиша | Действие |
+| --- | --- |
+| Пробел / K | Пауза |
+| ← / J, → / L | Перемотка |
+| F11 | Полный экран |
+| P | Картинка в картинке |
+| Esc, боковая кнопка мыши | Назад |
+| F1 | О программе |
 
-### Сообщество и социальное
+## Чего нет
 
-- 💬 Комментарии с ответами, сортировкой, голосованием и скрытием спойлеров.
-- 📝 Отзывы на тайтлы с оценками, реакциями и статусом модерации.
-- 📰 Новости и публикации сайта, а также видео блогеров с подписками.
-- 👤 Профили пользователей, поиск, друзья и личные сообщения (на мобильных устройствах).
+Функции телефона и ТВ, которым нет места на компьютере: вход по QR-коду и на ТВ, скачивание серий,
+уведомления о новых сериях, автообновление (новые версии — в [Telegram-канале](https://t.me/+pwOoxQ5IpCkzYjgy)).
 
-### Скачивание и офлайн
-
-- ⬇️ Скачивание серий для офлайна, менеджер загрузок и экспорт в MP4 (на мобильных).
-
-### Плеер
-
-Встроенный плеер на **Media3 / ExoPlayer** поддерживает:
-
-- выбор качества, озвучки и балансера (Kodik, Aksor, Alloha, CVH, VK, Rutube, Sibnet, Zedfilm,
-  Aniboom, Anistar, Amedia, AniLibria, AniDub, AiLiberty, Studio MIR, Sameband, AnimeVost, Animebesst, Ashdi,
-  Fenix, Dream Cast, 4K);
-- скорость, масштаб и зум, автопропуск опенинга/эндинга;
-- улучшение качества видео шейдерами (Anime4K);
-- переход между сериями и автовоспроизведение следующей;
-- жесты на мобильных (яркость, громкость, перемотка, зум) и управление мышью на TV;
-- Picture-in-Picture, воспроизведение локальных файлов и предложение оценить тайтл.
-
-### Настройки и интеграции
-
-- 🎨 Темы оформления и режим фона (светлый / тёмный / системный).
-- 🧩 Размеры карточек, качество постеров, язык контента.
-- 🏡 TV Home (Preview Channel, Watch Next), FAQ и обновления через GitHub Releases.
-
----
-
-## Скачать
-
-Последняя версия доступна в разделе **GitHub Releases**:
-
-<p align="center">
-  <a href="https://github.com/Helandy/YummyTV/releases/latest">
-    <img alt="Download latest APK" src="https://img.shields.io/badge/Download%20latest%20APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" />
-  </a>
-</p>
-
-Скачай APK, передай его на Android TV, приставку или Android-устройство и открой файл для установки.
-
-### Как установить на Android TV
-
-Самый простой способ передать APK на телевизор — через [LocalSend](https://localsend.org/):
-
-1. Установи LocalSend на телефон или компьютер.
-2. Установи LocalSend на Android TV.
-3. Подключи оба устройства к одной Wi-Fi сети.
-4. Отправь APK на телевизор.
-5. Открой APK на TV и разреши установку из этого источника, если Android попросит подтверждение.
-
----
+Отдельно включаемые субтитры есть только у Alloha. У Kodik субтитры встроены в само видео:
+чтобы их не было, выберите перевод с озвучкой.
 
 ## Для разработчиков
 
-Проект построен на Kotlin и модульной архитектуре.
+Исходники Windows-версии, устройство сборки и как собрать установщик — в [`desktop/README.md`](desktop/README.md).
 
-### Структура
+## Авторы и лицензия
 
-- `core/*` — общие подсистемы: навигация, дизайн-система, сеть, хранилище, настройки, обновления,
-  deep links, аналитика и TV-интеграции.
-- `feature/*` — пользовательские сценарии: main, home, search, top, library, details, player,
-  settings, account, collection, schedule, а также comments, reviews, posts, bloggers, messages,
-  video-download, faq, pages, watching и commonScreen.
-- `ui-tv` и `ui-mobile` — отдельные UI-модули для телевизора и мобильных устройств.
+**Based on YummyTV — https://github.com/Helandy/YummyTV**
 
-## Ограничения
+Windows-версия: **StreaMeX и Claude ❤️**. Код приложения — автора YummyTV; здесь он собран под Windows
+с доработками для компьютера.
 
-YummyTV зависит от доступности YummyAnime и сторонних видеобалансеров. Если сайт, API, плеер или
-источник временно недоступны, часть функций или воспроизведение видео могут не работать.
-
-Для пользователей за пределами СНГ часть видеобалансеров может быть недоступна из-за региональных
-ограничений или блокировок IP-адресов.
-
----
-
-## ☕ Поддержать проект
-
-YummyTV разрабатывается и поддерживается независимо.
-
-Если вам нравится приложение и вы хотите помочь его дальнейшему развитию:
-
-[![Поддержать на Boosty](https://img.shields.io/badge/Поддержать%20на-Boosty-orange?style=for-the-badge)](https://boosty.to/etozhesandy)
-
-Также можно поддержать проект бесплатно:
-
-* ⭐ **Поставить Star репозиторию** — это помогает другим узнать о проекте
-* 🐞 **Сообщить об ошибке** через [Issues](https://github.com/Helandy/YummyTV/issues)
-* 💡 **Предложить улучшение** через [Issues](https://github.com/Helandy/YummyTV/issues)
-
----
-
-## Disclaimer
-
-- YummyTV — неофициальный клиент YummyAnime.
-- Приложение не хранит и не распространяет контент.
-- Все права принадлежат их владельцам.
-
-## Атрибуция
-
-Проект распространяется под CC BY-NC 4.0 (см. [LICENSE](LICENSE), [NOTICE](NOTICE)).
-Любой форк или производная работа, включая созданную с помощью ИИ-агентов, должна сохранять
-NOTICE и указывать: «Based on YummyTV — <https://github.com/Helandy/YummyTV>».
+Проект распространяется под **CC BY-NC 4.0** — только некоммерческое использование
+(см. [LICENSE](LICENSE), [NOTICE](NOTICE)). Лицензии сторонних компонентов (Java, VLC и др.) —
+[`desktop/installer/THIRD-PARTY-NOTICES.txt`](desktop/installer/THIRD-PARTY-NOTICES.txt).
