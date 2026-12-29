@@ -23,10 +23,20 @@ and run it. Java and VLC are bundled — nothing else to install. A new version 
 The installer is not code-signed, so Windows SmartScreen may warn about an unknown publisher:
 click **More info → Run anyway**.
 
+## Screenshots
+
+| Home | Player |
+| :---: | :---: |
+| <img src="desktop/screenshots/home.jpg" alt="Home" /> | <img src="desktop/screenshots/player.jpg" alt="Player" /> |
+| Title page | Catalog |
+| <img src="desktop/screenshots/details.jpg" alt="Title page" /> | <img src="desktop/screenshots/catalog.jpg" alt="Catalog" /> |
+
 ## Features
 
 - Catalog, search, home feed, title pages; episode, dub and source selection (Kodik, Alloha and more).
 - Continue watching, lists and favorites, YummyAnime account.
+- Release schedule, news, reviews, collections, chat and friends.
+- Opening skip and autoplay of the next episode.
 - VLC-based player: click to pause, volume slider, fullscreen (F11) that stays open while you work
   on another monitor, picture-in-picture (P).
 - The window remembers its monitor, size and position.

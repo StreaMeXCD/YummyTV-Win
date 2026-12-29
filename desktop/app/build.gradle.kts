@@ -60,7 +60,7 @@ compose.desktop {
             modules(
                 "java.instrument", "java.management", "java.naming", "java.net.http", "java.prefs",
                 "java.sql", "jdk.httpserver", "jdk.unsupported", "jdk.crypto.ec", "jdk.accessibility",
-                "jdk.zipfs",
+                "jdk.zipfs", "jdk.management",
             )
             windows {
                 iconFile.set(rootProject.file("installer/yummytv.ico"))
