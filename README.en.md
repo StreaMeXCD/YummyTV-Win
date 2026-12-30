@@ -1,6 +1,6 @@
 > [!WARNING]
-> **Older versions (2.0 and 1.32.7) most likely won't work — please update to [2.0.1](https://github.com/StreaMeXCD/YummyTV-Win/releases/latest).**
-> They can open as a blank window since December 15 (the New Year theme needs a Java module missing from the old installers), and the Alloha source fails with HTTP 404. Both are fixed in 2.0.1. Install it over the old version; there is no auto-update.
+> **Older versions (2.0 and 1.32.7) most likely won't work — please update to the [latest version](https://github.com/StreaMeXCD/YummyTV-Win/releases/latest).**
+> They can open as a blank window since December 15 (the New Year theme needs a Java module missing from the old installers), and the Alloha source fails with HTTP 404. Both are fixed since 2.0.1. Install it over the old version; there is no auto-update.
 
 <p align="center">
   <img src="app/src/main/ic_launcher-playstore.png" width="128" height="128" alt="YummyTV logo" />

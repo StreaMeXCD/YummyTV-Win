@@ -22,7 +22,7 @@ import su.afk.yummy.tv.core.utils.kodik.KodikThumbnailCacheIO
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Windows-версия CoilImageLoaderInstaller из :app: тот же набор компонентов, без AVIF/анимированного WebP. */
+/** Windows-версия CoilImageLoaderInstaller из :app: тот же набор компонентов, AVIF — через VLC, без анимированного WebP. */
 @Singleton
 class DesktopImageLoaderInstaller @Inject internal constructor(
     private val okHttpClient: OkHttpClient,
@@ -47,6 +47,7 @@ class DesktopImageLoaderInstaller @Inject internal constructor(
                 }
                 .components {
                     add(YaniStaticHostMapper())
+                    add(AvifCoilDecoder.Factory())
                     add(EpisodeThumbnailKeyer())
                     add(EpisodeThumbnailFetcher.Factory(episodeThumbnailResolver, kodikThumbnailCacheIO))
                     add(
